@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Stay organized. Get things done.</title>
+  <meta name="description" content="TaskFlow is a clean, fast to-do list that keeps your tasks, priorities and due dates in one place." />
+
+  <!--
+    Theme flash prevention: read the saved/system theme and apply it to
+    <html> BEFORE any CSS loads, so the page never flashes light-then-dark
+    (or vice versa) while the stylesheet initializes.
+  -->
+  <script>
+    (function () {
+      var THEME_KEY = 'taskflow_theme';
+      try {
+        var saved = localStorage.getItem(THEME_KEY);
+        var systemPrefersDark = window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = (saved === 'light' || saved === 'dark')
+          ? saved
+          : (systemPrefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (err) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+
+  <!-- Fonts: Sora for display, Inter for body/UI, JetBrains Mono for counts & dates -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       AUTHENTICATION SCREENS
+       Shown when nobody is logged in. Only one panel is visible
+       at a time; script.js toggles the `hidden` attribute.
+       ============================================================ -->
+  <div id="authScreen" class="auth-screen">
+
+    <!-- ---------- LOGIN ---------- -->
+    <div class="auth-card" id="loginPanel">
+      <div class="auth-logo">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 12.5L9.5 18L20 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="auth-logo-text">TaskFlow</span>
+      </div>
+
+      <h2>Welcome back 👋</h2>
+      <p class="auth-subtitle">Sign in to continue managing your tasks.</p>
+
+      <p class="auth-banner" id="loginBanner" role="status" hidden></p>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" name="email" autocomplete="username" required />
+          <p class="field-error" id="loginEmailError" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <div class="password-field">
+            <input type="password" id="loginPassword" name="password" autocomplete="current-password" required />
+            <button type="button" class="eye-toggle" data-target="loginPassword" aria-label="Show password">
+              <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/></svg>
+              <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" hidden><path d="M3 3L21 21M10.6 10.6a3 3 0 0 0 4.24 4.24M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 7 11 7a13.2 13.2 0 0 1-3.1 3.6M6.2 6.2A13.4 13.4 0 0 0 1 11s4 7 11 7a10.9 10.9 0 0 0 4.24-.86" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <p class="field-error" id="loginPasswordError" aria-live="polite"></p>
+        </div>
+
+        <p class="form-error" id="loginFormError" role="alert" aria-live="polite"></p>
+
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+
+      <div class="auth-links">
+        <button type="button" class="link-btn" id="showForgotBtn">Forgot password?</button>
+        <p>Don't have an account? <button type="button" class="link-btn" id="showRegisterBtn">Create one</button></p>
+      </div>
+    </div>
+
+    <!-- ---------- REGISTER ---------- -->
+    <div class="auth-card" id="registerPanel" hidden>
+      <div class="auth-logo">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 12.5L9.5 18L20 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="auth-logo-text">TaskFlow</span>
+      </div>
+
+      <h2>Create your account</h2>
+      <p class="auth-subtitle">Start organizing your work in a few seconds.</p>
+
+      <p class="auth-banner" id="registerBanner" role="status" hidden></p>
+
+      <form id="registerForm" novalidate>
+        <div class="field">
+          <label for="registerName">Full Name</label>
+          <input type="text" id="registerName" name="name" autocomplete="name" required />
+          <p class="field-error" id="registerNameError" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="registerEmail">Email</label>
+          <input type="email" id="registerEmail" name="email" autocomplete="username" required />
+          <p class="field-error" id="registerEmailError" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="registerPassword">Password</label>
+          <div class="password-field">
+            <input type="password" id="registerPassword" name="password" autocomplete="new-password" required />
+            <button type="button" class="eye-toggle" data-target="registerPassword" aria-label="Show password">
+              <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/></svg>
+              <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" hidden><path d="M3 3L21 21M10.6 10.6a3 3 0 0 0 4.24 4.24M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 7 11 7a13.2 13.2 0 0 1-3.1 3.6M6.2 6.2A13.4 13.4 0 0 0 1 11s4 7 11 7a10.9 10.9 0 0 0 4.24-.86" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <p class="field-error" id="registerPasswordError" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="registerConfirmPassword">Confirm Password</label>
+          <div class="password-field">
+            <input type="password" id="registerConfirmPassword" name="confirmPassword" autocomplete="new-password" required />
+            <button type="button" class="eye-toggle" data-target="registerConfirmPassword" aria-label="Show password">
+              <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/></svg>
+              <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" hidden><path d="M3 3L21 21M10.6 10.6a3 3 0 0 0 4.24 4.24M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 7 11 7a13.2 13.2 0 0 1-3.1 3.6M6.2 6.2A13.4 13.4 0 0 0 1 11s4 7 11 7a10.9 10.9 0 0 0 4.24-.86" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <p class="field-error" id="registerConfirmPasswordError" aria-live="polite"></p>
+        </div>
+
+        <p class="form-error" id="registerFormError" role="alert" aria-live="polite"></p>
+
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+
+      <div class="auth-links">
+        <p>Already have an account? <button type="button" class="link-btn" id="showLoginFromRegisterBtn">Sign in</button></p>
+      </div>
+    </div>
+
+    <!-- ---------- FORGOT PASSWORD ---------- -->
+    <div class="auth-card" id="forgotPanel" hidden>
+      <div class="auth-logo">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 12.5L9.5 18L20 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="auth-logo-text">TaskFlow</span>
+      </div>
+
+      <h2>Reset your password</h2>
+      <p class="auth-subtitle">
+        Password reset is unavailable in this demo because TaskFlow currently
+        uses browser-based authentication. Connect a real backend (such as
+        Supabase or Firebase Authentication) to enable this feature.
+      </p>
+
+      <button type="button" class="btn btn-primary btn-block" id="backToLoginBtn">Back to Sign In</button>
+    </div>
+
+  </div>
+
+  <!-- ============================================================
+       MAIN APPLICATION — shown only when a user is logged in
+       ============================================================ -->
+  <div class="app-shell" id="appShell" hidden>
+
+    <!-- ============ HEADER ============ -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 12.5L9.5 18L20 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>TaskFlow</h1>
+          <p class="tagline" id="taglineText">Stay organized. Get things done.</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <!-- Signature element: a live momentum ring showing % of tasks completed -->
+        <div class="momentum" role="img" aria-label="Momentum: percentage of tasks completed">
+          <svg class="momentum-ring" width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">
+            <circle class="momentum-track" cx="32" cy="32" r="27" />
+            <circle class="momentum-progress" id="momentumProgress" cx="32" cy="32" r="27" />
+          </svg>
+          <div class="momentum-label">
+            <span id="momentumPercent">0%</span>
+            <span class="momentum-caption">status</span>
+          </div>
+        </div>
+
+        <!-- Theme toggle -->
+        <button type="button" id="themeToggleBtn" class="icon-btn theme-toggle" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 2.5V5M12 19V21.5M4.2 4.2L6 6M18 18L19.8 19.8M2.5 12H5M19 12H21.5M4.2 19.8L6 18M18 6L19.8 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" hidden>
+            <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <!-- User menu -->
+        <div class="user-menu">
+          <button type="button" id="userMenuTrigger" class="user-menu-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="userDropdown">
+            <span class="avatar" id="userAvatar">--</span>
+            <span class="user-name" id="userNameDisplay">Account</span>
+            <svg class="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div class="user-dropdown" id="userDropdown" role="menu" aria-label="Account menu" hidden>
+            <button type="button" role="menuitem" class="dropdown-item" disabled>Account</button>
+            <button type="button" role="menuitem" class="dropdown-item" disabled>Settings</button>
+            <hr class="dropdown-divider" />
+            <button type="button" role="menuitem" class="dropdown-item dropdown-item--danger" id="logoutBtn">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-main">
+
+      <!-- ============ TASK INPUT ============ -->
+      <section class="composer" aria-label="Add a new task">
+        <form id="taskForm" class="composer-form" autocomplete="off">
+          <div class="composer-row">
+            <label for="taskInput" class="visually-hidden">Task description</label>
+            <input
+              type="text"
+              id="taskInput"
+              name="taskInput"
+              class="task-input"
+              placeholder="What needs to be done?"
+              required
+              maxlength="200"
+            />
+          </div>
+
+          <div class="composer-row composer-row--controls">
+            <div class="field">
+              <label for="prioritySelect">Priority</label>
+              <select id="prioritySelect" name="priority">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="dueDateInput">Due date <span class="optional">(optional)</span></label>
+              <input type="date" id="dueDateInput" name="dueDate" />
+            </div>
+
+            <button type="submit" class="btn btn-primary add-task-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+              Add task
+            </button>
+          </div>
+          <p id="formError" class="form-error" role="alert" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <!-- ============ FILTERS ============ -->
+      <section class="toolbar" aria-label="Task filters and actions">
+        <div class="filters" role="tablist" aria-label="Filter tasks">
+          <button class="filter-tab is-active" data-filter="all" role="tab" aria-selected="true">
+            All <span class="count" id="countAll">0</span>
+          </button>
+          <button class="filter-tab" data-filter="active" role="tab" aria-selected="false">
+            Active <span class="count" id="countActive">0</span>
+          </button>
+          <button class="filter-tab" data-filter="completed" role="tab" aria-selected="false">
+            Completed <span class="count" id="countCompleted">0</span>
+          </button>
+        </div>
+
+        <div class="toolbar-actions">
+          <button id="clearCompletedBtn" class="btn btn-ghost" type="button">
+            Clear completed
+          </button>
+          <button id="printBtn" class="btn btn-ghost" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 9V3H18V9M6 18H4C3.44772 18 3 17.5523 3 17V11C3 10.4477 3.44772 10 4 10H20C20.5523 10 21 10.4477 21 11V17C21 17.5523 20.5523 18 20 18H18M6 14H18V21H6V14Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+            Download as PDF
+          </button>
+        </div>
+      </section>
+
+      <!-- ============ TASK LIST ============ -->
+      <section class="list-wrapper" aria-label="Your tasks">
+        <ul id="taskList" class="task-list"></ul>
+
+        <div id="emptyState" class="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+              <path d="M4 12.5L9.5 18L20 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h2 id="emptyTitle">No tasks yet</h2>
+          <p id="emptyMessage">Add your first task and start getting things done!</p>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="app-footer">
+      <p>Your tasks live only in this browser — nothing leaves your device.</p>
+    </footer>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,1183 @@
+/* =========================================================
+   TaskFlow — Design tokens
+   ========================================================= */
+:root {
+  /* Core palette */
+  --primary: #5B5FEF;
+  --primary-dark: #4448C4;
+  --primary-light: #EEEEFD;
+  --accent-glow: rgba(91, 95, 239, 0.18);
+
+  --background: #F6F7FB;
+  --card: #FFFFFF;
+  --card-hover: #FBFBFE;
+
+  --text: #1B1E2B;
+  --text-soft: #4A4E63;
+  --muted: #8A8FA6;
+  --border: #E7E8F2;
+
+  --success: #16A34A;
+  --success-bg: #E9F9EF;
+  --warning: #D97F0A;
+  --warning-bg: #FDF3E2;
+  --danger: #E24545;
+  --danger-bg: #FCEAEA;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(23, 24, 40, 0.05);
+  --shadow-md: 0 6px 20px rgba(30, 32, 60, 0.07);
+  --shadow-lg: 0 16px 40px rgba(30, 32, 60, 0.12);
+
+  /* Radii */
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 20px;
+
+  /* Type */
+  --font-display: 'Sora', 'Segoe UI', sans-serif;
+  --font-body: 'Inter', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 150ms;
+  --t-med: 260ms;
+}
+
+/* =========================================================
+   Dark theme — an intentional re-design, not an inversion.
+   Every component already reads colors from these variables,
+   so switching [data-theme] is enough to re-skin the whole app.
+   ========================================================= */
+[data-theme="dark"] {
+  --primary: #8285FF;
+  --primary-dark: #6367F5;
+  --primary-light: #262A4D;
+  --accent-glow: rgba(130, 133, 255, 0.28);
+
+  --background: #14151F;   /* page background — deepest layer */
+  --card: #1D1F2E;         /* surfaces sit one step above the page */
+  --card-hover: #242639;
+
+  --text: #F1F2F8;
+  --text-soft: #B7BAD1;
+  --muted: #7B7F9C;
+  --border: #33354B;
+
+  --success: #4ADE80;
+  --success-bg: #1B3327;
+  --warning: #FBBF4A;
+  --warning-bg: #3A2E14;
+  --danger: #F87171;
+  --danger-bg: #3A1F22;
+
+  /* Shadows are softened in dark mode — harsh drop shadows read
+     oddly against a dark background, so lean on subtle depth instead. */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.45);
+}
+
+/* =========================================================
+   Reset & base
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--background);
+  color: var(--text);
+  transition: background var(--t-med) var(--ease), color var(--t-med) var(--ease);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+h1, h2, h3 { font-family: var(--font-display); margin: 0; }
+
+button, input, select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+ul { list-style: none; margin: 0; padding: 0; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Visible focus states everywhere, for keyboard users */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2.5px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* =========================================================
+   Shell & layout
+   ========================================================= */
+.app-shell {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-md);
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: #fff;
+  box-shadow: var(--shadow-md);
+  flex-shrink: 0;
+}
+
+.brand-text h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.tagline {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* ---- Signature element: momentum ring ---- */
+.momentum {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.momentum-ring {
+  transform: rotate(-90deg);
+}
+
+.momentum-track {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 5;
+}
+
+.momentum-progress {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 169.6; /* 2 * PI * 27 */
+  stroke-dashoffset: 169.6;
+  transition: stroke-dashoffset var(--t-med) var(--ease), stroke var(--t-med) var(--ease);
+}
+
+.momentum-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.1;
+}
+
+#momentumPercent {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--text);
+}
+
+.momentum-caption {
+  font-size: 0.55rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+/* =========================================================
+   Composer (add-task card)
+   ========================================================= */
+.composer {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 22px 22px 18px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 20px;
+}
+
+.composer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.composer-row--controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 14px;
+  align-items: end;
+}
+
+.task-input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--background);
+  font-size: 1rem;
+  font-weight: 500;
+  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+
+.task-input::placeholder { color: var(--muted); }
+
+.task-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: var(--card);
+  box-shadow: 0 0 0 4px var(--accent-glow);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.optional {
+  text-transform: none;
+  font-weight: 400;
+  color: var(--muted);
+  letter-spacing: normal;
+}
+
+.field select,
+.field input[type="date"] {
+  padding: 11px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--background);
+  font-weight: 500;
+  width: 100%;
+}
+
+.field select:focus,
+.field input[type="date"]:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--accent-glow);
+}
+
+.form-error {
+  min-height: 1.1em;
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: var(--r-sm);
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+  height: 100%;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 8px 18px var(--accent-glow);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-soft);
+  border: 1.5px solid var(--border);
+}
+
+.btn-ghost:hover {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary-dark);
+}
+
+.btn-ghost:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn-ghost:disabled:hover {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-soft);
+}
+
+/* =========================================================
+   Toolbar: filters + actions
+   ========================================================= */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.filters {
+  display: flex;
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 4px;
+  box-shadow: var(--shadow-sm);
+}
+
+.filter-tab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: var(--r-sm);
+  font-weight: 600;
+  font-size: 0.86rem;
+  color: var(--text-soft);
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+
+.filter-tab:hover { background: var(--background); }
+
+.filter-tab.is-active {
+  background: var(--primary);
+  color: #fff;
+}
+
+.filter-tab.is-active .count {
+  background: rgba(255,255,255,0.25);
+  color: #fff;
+}
+
+.count {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--background);
+  color: var(--muted);
+  padding: 1px 7px;
+  border-radius: 999px;
+  min-width: 20px;
+  text-align: center;
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* =========================================================
+   Task list
+   ========================================================= */
+.list-wrapper { min-height: 120px; }
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.task-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  animation: taskIn var(--t-med) var(--ease);
+  transition: box-shadow var(--t-fast) var(--ease), background var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+.task-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.task-card.is-removing {
+  animation: taskOut var(--t-fast) var(--ease) forwards;
+}
+
+@keyframes taskIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes taskOut {
+  to { opacity: 0; transform: translateX(12px) scale(0.97); height: 0; margin: 0; padding-top: 0; padding-bottom: 0; }
+}
+
+/* Checkbox */
+.task-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 2px solid var(--border);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+  position: relative;
+}
+
+.task-checkbox:hover { border-color: var(--primary); }
+
+.task-checkbox:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.task-checkbox:checked::after {
+  content: "";
+  width: 6px;
+  height: 11px;
+  border: solid #fff;
+  border-width: 0 2.2px 2.2px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+
+/* Task body */
+.task-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.task-title {
+  font-weight: 600;
+  font-size: 0.98rem;
+  color: var(--text);
+  word-break: break-word;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.task-card.is-completed .task-title {
+  text-decoration: line-through;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.task-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.badge-low    { background: var(--success-bg); color: var(--success); }
+.badge-medium { background: var(--warning-bg); color: var(--warning); }
+.badge-high   { background: var(--danger-bg);  color: var(--danger); }
+
+.task-card.is-completed .badge {
+  background: var(--background);
+  color: var(--muted);
+}
+.task-card.is-completed .badge::before { background: var(--muted); }
+
+.due-date {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.due-date.is-overdue {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.overdue-tag {
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: var(--danger-bg);
+  color: var(--danger);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+/* Delete button */
+.delete-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+
+.delete-btn:hover {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+/* =========================================================
+   Empty state
+   ========================================================= */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 56px 24px;
+  background: var(--card);
+  border: 1.5px dashed var(--border);
+  border-radius: var(--r-lg);
+  color: var(--text-soft);
+}
+
+.empty-icon {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary);
+  margin-bottom: 16px;
+}
+
+.empty-state h2 {
+  font-size: 1.1rem;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+  max-width: 320px;
+}
+
+/* =========================================================
+   Footer
+   ========================================================= */
+.app-footer {
+  text-align: center;
+  margin-top: 32px;
+}
+
+.app-footer p {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* =========================================================
+   Reduced motion
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+@media (max-width: 768px) {
+  .app-shell { padding: 28px 18px 48px; }
+
+  .composer-row--controls {
+    grid-template-columns: 1fr 1fr;
+  }
+  .add-task-btn { grid-column: 1 / -1; }
+}
+
+@media (max-width: 600px) {
+  .app-header { align-items: flex-start; }
+
+  .composer-row--controls {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar { flex-direction: column; align-items: stretch; }
+  .filters { justify-content: space-between; }
+  .filter-tab { flex: 1; justify-content: center; }
+  .toolbar-actions { justify-content: stretch; }
+  .toolbar-actions .btn { flex: 1; }
+}
+
+@media (max-width: 480px) {
+  .brand-text h1 { font-size: 1.3rem; }
+  .tagline { font-size: 0.8rem; }
+  .momentum { transform: scale(0.85); transform-origin: right center; }
+
+  .task-card {
+    grid-template-columns: auto 1fr auto;
+    padding: 12px;
+  }
+
+  .btn { font-size: 0.85rem; padding: 10px 14px; }
+}
+
+@media (max-width: 375px) {
+  .app-shell { padding: 20px 14px 40px; }
+  .task-meta { gap: 6px; }
+  .due-date { font-size: 0.68rem; }
+}
+
+/* =========================================================
+   Theme-aware surfaces
+   Give the main surfaces a color transition so switching
+   [data-theme] feels like a deliberate fade, not a hard cut.
+   ========================================================= */
+.composer,
+.task-card,
+.filters,
+.filter-tab,
+.field select,
+.field input[type="date"],
+.task-input,
+.empty-state,
+.auth-card,
+.user-dropdown,
+.momentum-track {
+  transition-property: background, border-color, box-shadow, color, transform;
+  transition-duration: var(--t-fast);
+  transition-timing-function: var(--ease);
+}
+
+/* =========================================================
+   Header layout — right-hand cluster
+   ========================================================= */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* Icon buttons (theme toggle) */
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  color: var(--text-soft);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+.icon-btn:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.theme-toggle svg { transition: opacity var(--t-fast) var(--ease); }
+
+/* ---- User menu ---- */
+.user-menu {
+  position: relative;
+}
+
+.user-menu-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 5px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+  transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+
+.user-menu-trigger:hover {
+  border-color: var(--primary);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+.user-name {
+  font-size: 0.86rem;
+  font-weight: 600;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  color: var(--muted);
+  transition: transform var(--t-fast) var(--ease);
+  flex-shrink: 0;
+}
+
+.user-menu-trigger[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+.user-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 180px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-lg);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 40;
+  animation: dropdownIn var(--t-fast) var(--ease);
+  transform-origin: top right;
+}
+
+@keyframes dropdownIn {
+  from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.dropdown-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.dropdown-item:hover:not(:disabled) {
+  background: var(--background);
+}
+
+.dropdown-item:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.dropdown-item--danger {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.dropdown-item--danger:hover {
+  background: var(--danger-bg);
+}
+
+.dropdown-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 4px 2px;
+}
+
+/* =========================================================
+   Authentication screens
+   ========================================================= */
+.auth-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  background:
+    radial-gradient(circle at 15% 10%, var(--accent-glow), transparent 45%),
+    var(--background);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 34px 30px;
+  animation: authIn var(--t-med) var(--ease);
+}
+
+@keyframes authIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.auth-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.auth-logo .brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.auth-logo-text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.auth-card h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+
+.auth-subtitle {
+  margin: 0 0 22px;
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.auth-card .field {
+  margin-bottom: 16px;
+}
+
+.auth-card .field label {
+  text-transform: none;
+  font-size: 0.85rem;
+  letter-spacing: normal;
+  font-weight: 600;
+  color: var(--text-soft);
+  margin-bottom: 6px;
+  display: inline-block;
+}
+
+.auth-card input[type="email"],
+.auth-card input[type="text"],
+.auth-card input[type="password"] {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--background);
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+
+.auth-card input:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: var(--card);
+  box-shadow: 0 0 0 4px var(--accent-glow);
+}
+
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 42px !important;
+}
+
+.eye-toggle {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--muted);
+  transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+
+.eye-toggle:hover {
+  color: var(--primary);
+  background: var(--primary-light);
+}
+
+.field-error {
+  min-height: 1.1em;
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.auth-banner {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.auth-banner.is-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.btn-block {
+  width: 100%;
+  padding: 13px 18px;
+  margin-top: 4px;
+}
+
+.auth-links {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.auth-links p { margin: 0; }
+
+.link-btn {
+  color: var(--primary);
+  font-weight: 600;
+  font-size: inherit;
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+}
+
+/* =========================================================
+   Responsive — header/auth additions
+   ========================================================= */
+@media (max-width: 600px) {
+  .header-right { gap: 8px; }
+  .user-name { display: none; }
+  .user-menu-trigger { padding: 5px; }
+  .momentum { display: none; }
+}
+
+@media (max-width: 480px) {
+  .auth-card { padding: 26px 20px; }
+  .icon-btn { width: 36px; height: 36px; }
+}
+
+@media (max-width: 375px) {
+  .auth-screen { padding: 20px 14px; }
+}
+
+/* =========================================================
+   Print stylesheet — PDF export
+   ========================================================= */
+
+/* =========================================================
+   Visibility fix — hidden views must never remain in layout
+   ========================================================= */
+.auth-screen[hidden],
+.app-shell[hidden],
+.auth-card[hidden],
+.user-dropdown[hidden] {
+  display: none !important;
+}
+
+@media print {
+  /* Always print on a plain white background with dark text,
+     regardless of whether the app is currently in dark mode. */
+  :root,
+  [data-theme="dark"] {
+    --background: #ffffff !important;
+    --card: #ffffff !important;
+    --text: #000000 !important;
+    --text-soft: #222222 !important;
+    --muted: #444444 !important;
+    --border: #cccccc !important;
+    --success-bg: #ffffff !important;
+    --warning-bg: #ffffff !important;
+    --danger-bg: #ffffff !important;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .auth-screen,
+  .app-header .header-right,
+  .composer,
+  .toolbar,
+  .delete-btn,
+  .app-footer,
+  .empty-icon {
+    display: none !important;
+  }
+
+  .app-shell {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .brand-mark {
+    box-shadow: none;
+    background: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .task-card {
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+    break-inside: avoid;
+    background: #fff !important;
+  }
+
+  .task-card:hover { transform: none; }
+
+  .task-title { color: #000 !important; }
+
+  .badge, .due-date, .overdue-tag {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .task-checkbox {
+    border-color: #000;
+  }
+
+  .empty-state {
+    border: 1px solid #ccc;
+  }
+}
